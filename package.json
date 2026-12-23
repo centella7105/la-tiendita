@@ -1,0 +1,26 @@
+{
+  "name": "la-tiendita",
+  "version": "0.1.0",
+  "private": true,
+  "description": "La Tiendita - pedidos fiados en el celular y registro en el computador",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "db:push": "node scripts/db-push.mjs",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@supabase/supabase-js": "^2.58.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "pg": "^8.16.0",
+    "playwright": "^1.65.2",
+    "vite": "^7.1.0"
+  }
+}

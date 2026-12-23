@@ -1,0 +1,26 @@
+# Mantiene activo el proyecto de Supabase (plan gratis: se pausa tras 7 días sin uso).
+# Cada 2 días GitHub llama a la función latido(), que solo anota la fecha del toque.
+# Usa la dirección y la clave PÚBLICA del proyecto (las mismas que van en la página); no hay secretos aquí.
+name: Mantener activa la base de datos
+
+on:
+  schedule:
+    - cron: "0 13 */2 * *" # cada 2 días, 13:00 UTC (≈ 9:00–10:00 en Chile)
+  workflow_dispatch: # botón para probarlo a mano
+
+permissions: {}
+
+jobs:
+  toque:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Tocar la base de datos
+        env:
+          SUPABASE_URL: https://uceaifntrlmvkixtjeew.supabase.co
+          SUPABASE_PUBLIC_KEY: sb_publishable_IqNgDyWAMC1wuCmiOcJgpA_k4_cw_3P
+        run: |
+          code=$(curl -s -o respuesta.txt -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/latido" \
+            -H "apikey: $SUPABASE_PUBLIC_KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Respuesta de la base: $code $(cat respuesta.txt)"
+          test "$code" = "200"

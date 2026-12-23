@@ -1,0 +1,6 @@
+node_modules/
+dist/
+release/
+# Datos privados de conexión: NUNCA subir
+.env.local
+.env*.local
