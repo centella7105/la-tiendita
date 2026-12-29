@@ -1,11 +1,12 @@
 # Mantiene activo el proyecto de Supabase (plan gratis: se pausa tras 7 días sin uso).
-# Cada 2 días GitHub llama a la función latido(), que solo anota la fecha del toque.
+# 4 veces al día GitHub llama a latido() (lee las tablas y anota la fecha) y revisa el inicio de sesión.
+# Supabase (guía oficial): "unas pocas consultas al día normalmente bastan, aunque no es garantía".
 # Usa la dirección y la clave PÚBLICA del proyecto (las mismas que van en la página); no hay secretos aquí.
 name: Mantener activa la base de datos
 
 on:
   schedule:
-    - cron: "0 13 */2 * *" # cada 2 días, 13:00 UTC (≈ 9:00–10:00 en Chile)
+    - cron: "17 */6 * * *" # 4 veces al día (cada 6 horas)
   workflow_dispatch: # botón para probarlo a mano
 
 permissions: {}
@@ -20,7 +21,13 @@ jobs:
           SUPABASE_URL: https://uceaifntrlmvkixtjeew.supabase.co
           SUPABASE_PUBLIC_KEY: sb_publishable_IqNgDyWAMC1wuCmiOcJgpA_k4_cw_3P
         run: |
-          code=$(curl -s -o respuesta.txt -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/latido" \
-            -H "apikey: $SUPABASE_PUBLIC_KEY" -H "Content-Type: application/json" -d '{}')
-          echo "Respuesta de la base: $code $(cat respuesta.txt)"
+          for i in 1 2; do
+            code=$(curl -s -o respuesta.txt -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/latido" \
+              -H "apikey: $SUPABASE_PUBLIC_KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Toque $i a la base: $code $(cat respuesta.txt)"
+            test "$code" = "200" || exit 1
+            sleep 20
+          done
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$SUPABASE_URL/auth/v1/health" -H "apikey: $SUPABASE_PUBLIC_KEY")
+          echo "Servicio de inicio de sesión: $code"
           test "$code" = "200"
